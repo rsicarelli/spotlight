@@ -48,9 +48,8 @@ internal abstract class SpotlightIncludedProjectsValueSource : ValueSource<Set<G
     } else {
       if (parameters.ideSync.get()) {
         val allProjects = lazy { getAllProjects() }
-        val targets = getIdeProjects(allProjects::value)
+        val targets = getIdeProjects(allProjects::value) + getLocalProjects(allProjects::value)
         if (targets.isNotEmpty()) {
-          logger.info("{} matches {} targets", SpotlightProjectList.IDE_PROJECTS_LOCATION, targets.size)
           implicitAndTransitiveDependenciesOf(targets)
         } else {
           logger.info(
@@ -100,7 +99,16 @@ internal abstract class SpotlightIncludedProjectsValueSource : ValueSource<Set<G
               logger.info("Gradle project dir given (-p), using child projects and transitives of {}", target.path)
               implicitAndTransitiveDependenciesOf(projectsFromWorkingDir + taskRuleProjects)
             } else {
-              getAllProjects()
+              val allProjects = lazy { getAllProjects() }
+              val localProjects = getLocalProjects(allProjects::value)
+              // Gradle fails if the current directory's project isn't included
+              if (localProjects.isNotEmpty() && currentProjectPath.isRootProject) {
+                // Unqualified task names are guessed as the "" path
+                val namedPaths = taskPaths.filterNot { it.path.isEmpty() }
+                implicitAndTransitiveDependenciesOf(localProjects + taskRuleProjects + namedPaths)
+              } else {
+                allProjects.value
+              }
             }
           }
         }
@@ -143,7 +151,14 @@ internal abstract class SpotlightIncludedProjectsValueSource : ValueSource<Set<G
       .toSet()
 
   private fun getAllProjects() = SpotlightProjectList.allProjects(rootDirectory).read()
-  private fun getIdeProjects(allProjects: () -> Set<GradlePath>) = SpotlightProjectList.ideProjects(rootDirectory, allProjects).read()
+  private fun getIdeProjects(allProjects: () -> Set<GradlePath>) =
+    SpotlightProjectList.ideProjects(rootDirectory, allProjects).read().also {
+      if (it.isNotEmpty()) logger.info("{} matches {} targets", SpotlightProjectList.IDE_PROJECTS_LOCATION, it.size)
+    }
+  private fun getLocalProjects(allProjects: () -> Set<GradlePath>) =
+    SpotlightProjectList.localProjects(rootDirectory, allProjects).read().also {
+      if (it.isNotEmpty()) logger.info("{} matches {} targets", SpotlightProjectList.LOCAL_PROJECTS_LOCATION, it.size)
+    }
   private fun getSpotlightRules() = SpotlightRulesList(rootDirectory).read()
 
   interface Params : ValueSourceParameters {

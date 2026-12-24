@@ -91,12 +91,14 @@ public abstract interface class com/fueledbycaffeine/spotlight/buildscript/Spotl
 	public static final field ALL_PROJECTS_LOCATION Ljava/lang/String;
 	public static final field Companion Lcom/fueledbycaffeine/spotlight/buildscript/SpotlightProjectList$Companion;
 	public static final field IDE_PROJECTS_LOCATION Ljava/lang/String;
+	public static final field LOCAL_PROJECTS_LOCATION Ljava/lang/String;
 	public static fun allProjects (Ljava/nio/file/Path;)Lcom/fueledbycaffeine/spotlight/buildscript/AllProjects;
 	public fun contains (Lcom/fueledbycaffeine/spotlight/buildscript/GradlePath;)Z
 	public fun ensureFileExists ()V
 	public abstract fun getBuildRoot ()Ljava/nio/file/Path;
 	public abstract fun getProjectList ()Ljava/nio/file/Path;
 	public static fun ideProjects (Ljava/nio/file/Path;Lkotlin/jvm/functions/Function0;)Lcom/fueledbycaffeine/spotlight/buildscript/IdeProjects;
+	public static fun localProjects (Ljava/nio/file/Path;Lkotlin/jvm/functions/Function0;)Lcom/fueledbycaffeine/spotlight/buildscript/IdeProjects;
 	public abstract fun read ()Ljava/util/Set;
 	public fun readRawPaths (Z)Ljava/util/List;
 }
@@ -104,8 +106,10 @@ public abstract interface class com/fueledbycaffeine/spotlight/buildscript/Spotl
 public final class com/fueledbycaffeine/spotlight/buildscript/SpotlightProjectList$Companion {
 	public static final field ALL_PROJECTS_LOCATION Ljava/lang/String;
 	public static final field IDE_PROJECTS_LOCATION Ljava/lang/String;
+	public static final field LOCAL_PROJECTS_LOCATION Ljava/lang/String;
 	public final fun allProjects (Ljava/nio/file/Path;)Lcom/fueledbycaffeine/spotlight/buildscript/AllProjects;
 	public final fun ideProjects (Ljava/nio/file/Path;Lkotlin/jvm/functions/Function0;)Lcom/fueledbycaffeine/spotlight/buildscript/IdeProjects;
+	public final fun localProjects (Ljava/nio/file/Path;Lkotlin/jvm/functions/Function0;)Lcom/fueledbycaffeine/spotlight/buildscript/IdeProjects;
 }
 
 public final class com/fueledbycaffeine/spotlight/buildscript/SpotlightProjectList$DefaultImpls {
