@@ -15,6 +15,7 @@ public sealed interface SpotlightProjectList {
     private const val COMMENT_CHAR = "#"
     public const val ALL_PROJECTS_LOCATION: String = "gradle/all-projects.txt"
     public const val IDE_PROJECTS_LOCATION: String = "gradle/ide-projects.txt"
+    public const val LOCAL_PROJECTS_LOCATION: String = "gradle/local-projects.txt"
 
     @JvmStatic
     public fun allProjects(buildRoot: Path): AllProjects =
@@ -23,6 +24,10 @@ public sealed interface SpotlightProjectList {
     @JvmStatic
     public fun ideProjects(buildRoot: Path, allProjects: (() -> Set<GradlePath>)): IdeProjects =
       IdeProjects(buildRoot, buildRoot.resolve(IDE_PROJECTS_LOCATION), allProjects)
+
+    @JvmStatic
+    public fun localProjects(buildRoot: Path, allProjects: (() -> Set<GradlePath>)): IdeProjects =
+      IdeProjects(buildRoot, buildRoot.resolve(LOCAL_PROJECTS_LOCATION), allProjects)
   }
 
   public fun read(): Set<GradlePath>

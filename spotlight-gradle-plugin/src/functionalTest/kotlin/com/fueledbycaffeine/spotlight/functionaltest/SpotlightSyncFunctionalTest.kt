@@ -10,6 +10,7 @@ import com.fueledbycaffeine.spotlight.functionaltest.fixtures.configurationCache
 import com.fueledbycaffeine.spotlight.functionaltest.fixtures.configurationCacheUpdated
 import com.fueledbycaffeine.spotlight.functionaltest.fixtures.ideProjects
 import com.fueledbycaffeine.spotlight.functionaltest.fixtures.enableIsolatedProjects
+import com.fueledbycaffeine.spotlight.functionaltest.fixtures.localProjects
 import com.fueledbycaffeine.spotlight.functionaltest.fixtures.sync
 import com.google.common.truth.Truth.assertThat
 import org.junit.jupiter.api.Test
@@ -214,5 +215,34 @@ class SpotlightSyncFunctionalTest {
       .isEqualTo("the set of projects included by Spotlight has changed.")
     assertThat(syncResult2.configurationCacheReused).isFalse()
     assertThat(syncResult2.configurationCacheStored).isTrue()
+  }
+
+  @Test
+  fun `ide-projects and local-projects are combined`() {
+    // Given
+    val project = SpiritboxProject().build()
+    project.ideProjects.writeText(":rotoscope")
+    project.localProjects.writeText(":the-fear-of-fear")
+
+    // When
+    val syncResult = project.sync()
+
+    // Then
+    val expectedProjects = listOf(
+      ":",
+      ":rotoscope",
+      ":rotoscope:rotoscope",
+      ":rotoscope:hysteria",
+      ":rotoscope:sew-me-up",
+      ":the-fear-of-fear",
+      ":the-fear-of-fear:cellar-door",
+      ":the-fear-of-fear:jaded",
+      ":the-fear-of-fear:too-close-too-late",
+      ":the-fear-of-fear:angel-eyes",
+      ":the-fear-of-fear:the-void",
+      ":the-fear-of-fear:ultraviolet",
+    )
+    val projectsSynced = syncResult.model.includedProjectPaths
+    assertThat(projectsSynced).containsExactlyElementsIn(expectedProjects)
   }
 }

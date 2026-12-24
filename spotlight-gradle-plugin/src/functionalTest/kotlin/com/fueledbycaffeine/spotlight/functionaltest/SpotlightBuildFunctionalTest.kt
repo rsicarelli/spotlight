@@ -14,6 +14,7 @@ import com.fueledbycaffeine.spotlight.functionaltest.fixtures.configurationCache
 import com.fueledbycaffeine.spotlight.functionaltest.fixtures.configurationCacheStored
 import com.fueledbycaffeine.spotlight.functionaltest.fixtures.includedProjects
 import com.fueledbycaffeine.spotlight.functionaltest.fixtures.enableIsolatedProjects
+import com.fueledbycaffeine.spotlight.functionaltest.fixtures.localProjects
 import com.google.common.truth.Truth.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -745,5 +746,99 @@ class SpotlightBuildFunctionalTest {
     assertThat(includedProjects).containsExactlyElementsIn(expectedProjects)
     val ccReport = result1.ccReport()
     assertThat(ccReport.inputs).containsExactlyElementsIn(SPOTLIGHT_INPUTS)
+  }
+
+  @Test
+  fun `global task uses local-projects`() {
+    // Given
+    val project = SpiritboxProject().build()
+    project.localProjects.writeText(":rotoscope")
+
+    // When
+    val result = project.build("assemble")
+
+    // Then
+    assertThat(result).task(":rotoscope:assemble").succeeded()
+    val includedProjects = result.includedProjects()
+    val expectedProjects = listOf(
+      project.rootProject.settingsScript.rootProjectName,
+      ":rotoscope",
+      ":rotoscope:rotoscope",
+      ":rotoscope:hysteria",
+      ":rotoscope:sew-me-up",
+    )
+    assertThat(includedProjects).containsExactlyElementsIn(expectedProjects)
+    val ccReport = result.ccReport()
+    assertThat(ccReport.inputs).containsExactlyElementsIn(SPOTLIGHT_INPUTS)
+  }
+
+  @Test
+  fun `global task with a project task unions local-projects`() {
+    // Given
+    val project = SpiritboxProject().build()
+    project.localProjects.writeText(":the-fear-of-fear")
+
+    // When
+    val result = project.build("clean", ":rotoscope:assemble")
+
+    // Then
+    assertThat(result).task(":rotoscope:assemble").succeeded()
+    assertThat(result).task(":the-fear-of-fear:clean").upToDate()
+    val includedProjects = result.includedProjects()
+    val expectedProjects = listOf(
+      project.rootProject.settingsScript.rootProjectName,
+      ":the-fear-of-fear",
+      ":the-fear-of-fear:cellar-door",
+      ":the-fear-of-fear:jaded",
+      ":the-fear-of-fear:too-close-too-late",
+      ":the-fear-of-fear:angel-eyes",
+      ":the-fear-of-fear:the-void",
+      ":the-fear-of-fear:ultraviolet",
+      ":rotoscope",
+      ":rotoscope:rotoscope",
+      ":rotoscope:hysteria",
+      ":rotoscope:sew-me-up",
+    )
+    assertThat(includedProjects).containsExactlyElementsIn(expectedProjects)
+  }
+
+  @Test
+  fun `task path ignores local-projects`() {
+    // Given
+    val project = SpiritboxProject().build()
+    project.localProjects.writeText(":the-fear-of-fear")
+
+    // When
+    val result = project.build(":rotoscope:assemble")
+
+    // Then
+    assertThat(result).task(":rotoscope:assemble").succeeded()
+    val includedProjects = result.includedProjects()
+    val expectedProjects = listOf(
+      project.rootProject.settingsScript.rootProjectName,
+      ":rotoscope",
+      ":rotoscope:rotoscope",
+      ":rotoscope:hysteria",
+      ":rotoscope:sew-me-up",
+    )
+    assertThat(includedProjects).containsExactlyElementsIn(expectedProjects)
+  }
+
+  @Test
+  fun `invalidates configuration cache when adding a project to local-projects`() {
+    // Given
+    val project = SpiritboxProject().build()
+    project.localProjects.writeText(":rotoscope")
+
+    // When
+    val result = project.build("assemble", "--dry-run")
+    project.localProjects.appendText("\n:tsunami-sea")
+    val result2 = project.build("assemble", "--dry-run")
+
+    // Then
+    assertThat(result.configurationCacheStored).isTrue()
+    assertThat(result2.configurationCacheStored).isTrue()
+    assertThat(result2.configurationCacheInvalidationReason)
+      .isEqualTo("the set of projects included by Spotlight has changed.")
   }
 }

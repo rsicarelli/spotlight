@@ -1,5 +1,9 @@
 # Changelog
 
+### 1.8.1
+#### Gradle Plugin
+* Add `gradle/local-projects.txt` for a per-developer project selection
+
 ### 1.8.0
 #### Gradle Plugin
 * Detect and fix unlisted Gradle projects

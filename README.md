@@ -52,6 +52,9 @@ For example, running `./gradlew :help` will only add the root project. Running s
 
 When the `-p`/`--project-dir` flag is used, Spotlight will expand the list of child projects at the specified directory and add the projects required by their dependency graphs to the build. This enables you to run something like `./gradlew -p example check` in a subdirectory.
 
+### Local project selection
+For a personal selection, list projects in `gradle/local-projects.txt` (same format as `ide-projects.txt`) and add it to `.gitignore`. IDE sync loads both files. On the command line, `./gradlew assemble` uses this list instead of all projects; `./gradlew :example:assemble` and `-p example` ignore it.
+
 ### Implicit rules
 It is not uncommon for a conventions plugin setup to add a default set of utilities/testing project dependencies to each project in a build. By default, Spotlight is not able to detect these implicit dependencies added to your projects by other build logic or plugins because those do not appear in your buildscripts.
 
@@ -123,7 +126,7 @@ Task invocation rules include additional projects (or all of them) when specific
 
 The fully qualified `:buildHealth` entry only matches invocations that select the root project's task, not `:other:buildHealth`.
 
-Fully qualified task paths are also useful when an aggregating task is registered on a dedicated project. A rule declaring `:reports:aggregateReports` matches `./gradlew -p reports aggregateReports` because Gradle task selectors are resolved relative to the default project. A root invocation of `./gradlew aggregateReports` already includes all projects through Spotlight's normal unqualified-task behavior, so it does not need a task invocation rule.
+Fully qualified task paths are also useful when an aggregating task is registered on a dedicated project. A rule declaring `:reports:aggregateReports` matches `./gradlew -p reports aggregateReports` because Gradle task selectors are resolved relative to the default project. Without `local-projects.txt`, a root invocation of `./gradlew aggregateReports` already includes all projects through Spotlight's normal unqualified-task behavior, so it does not need a task invocation rule.
 
 Unqualified entries continue to match at any project path, so `./gradlew :foo:buildHealth` matches a rule declaring `buildHealth`. All entries are matched exactly, so abbreviated invocations (`./gradlew :bH`) will not match a rule declaring `buildHealth`.
 
